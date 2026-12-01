@@ -13,7 +13,7 @@
 - [x] Python 3.9 / 3.12 CI matrix
 
 ## C. Architecture & Refactoring
-- [ ] Split request inspection helpers into a mixin
+- [x] Split request inspection helpers into a mixin
 - [x] Typed `py.typed` marker and mypy configuration
 
 ## D. Performance & Polish
