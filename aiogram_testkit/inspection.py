@@ -1,9 +1,18 @@
 """Read-only helpers for inspecting requests recorded by a mocked session."""
-from typing import Any, List, Optional, Type, TypeVar
+from typing import Any, Dict, List, Optional, Type, TypeVar
 
 from aiogram.methods import TelegramMethod
 
 T = TypeVar("T", bound=TelegramMethod[Any])
+
+
+def _matches(req: TelegramMethod[Any], method_type: type, fields: Dict[str, Any]) -> bool:
+    if not isinstance(req, method_type):
+        return False
+    return all(getattr(req, name, _MISSING) == value for name, value in fields.items())
+
+
+_MISSING = object()
 
 
 class RequestInspectionMixin:
@@ -15,26 +24,31 @@ class RequestInspectionMixin:
 
     requests: List[TelegramMethod[Any]]
 
-    def get_request(self, method_type: Type[T]) -> Optional[T]:
+    def get_request(self, method_type: Type[T], **fields: Any) -> Optional[T]:
         """
         Returns the first recorded request matching the specified TelegramMethod type.
+
+        Keyword arguments narrow the match to requests whose attributes are
+        equal to the given values, e.g. ``get_request(SendMessage, chat_id=1)``.
         """
         for req in self.requests:
-            if isinstance(req, method_type):
-                return req
+            if _matches(req, method_type, fields):
+                return req  # type: ignore[return-value]
         return None
 
-    def find_requests(self, method_type: Type[T]) -> List[T]:
+    def find_requests(self, method_type: Type[T], **fields: Any) -> List[T]:
         """
-        Returns all recorded requests matching the specified TelegramMethod type.
+        Returns all recorded requests matching the specified TelegramMethod type
+        and, optionally, attribute values (see :meth:`get_request`).
         """
-        return [req for req in self.requests if isinstance(req, method_type)]
+        return [req for req in self.requests if _matches(req, method_type, fields)]  # type: ignore[misc]
 
-    def has_request(self, method_type: Type[TelegramMethod[Any]]) -> bool:
+    def has_request(self, method_type: Type[TelegramMethod[Any]], **fields: Any) -> bool:
         """
-        Checks whether any request of the specified TelegramMethod type was made.
+        Checks whether any request of the specified TelegramMethod type (and
+        attribute values, see :meth:`get_request`) was made.
         """
-        return any(isinstance(req, method_type) for req in self.requests)
+        return any(_matches(req, method_type, fields) for req in self.requests)
 
     def count_requests(self, method_type: Optional[Type[TelegramMethod[Any]]] = None) -> int:
         """

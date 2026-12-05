@@ -19,3 +19,4 @@
 ## D. Performance & Polish
 - [x] Usage guide with FSM and middleware examples in README
 - [x] pytest plugin exposing `mocked_bot` and `mocked_session` fixtures
+- [x] Filter recorded requests by field values in inspection helpers
