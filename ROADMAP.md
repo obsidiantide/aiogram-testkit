@@ -20,3 +20,6 @@
 - [x] Usage guide with FSM and middleware examples in README
 - [x] pytest plugin exposing `mocked_bot` and `mocked_session` fixtures
 - [x] Filter recorded requests by field values in inspection helpers
+- [x] Field filters for `count_requests`
+- [ ] `assert_requested` helper with readable failure messages
+- [ ] `create_poll_answer` and `create_pre_checkout_query` factories

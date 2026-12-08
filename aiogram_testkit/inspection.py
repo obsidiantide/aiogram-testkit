@@ -50,13 +50,20 @@ class RequestInspectionMixin:
         """
         return any(_matches(req, method_type, fields) for req in self.requests)
 
-    def count_requests(self, method_type: Optional[Type[TelegramMethod[Any]]] = None) -> int:
+    def count_requests(
+        self, method_type: Optional[Type[TelegramMethod[Any]]] = None, **fields: Any
+    ) -> int:
         """
-        Returns the number of recorded requests, optionally filtered by method type.
+        Returns the number of recorded requests, optionally filtered by method
+        type and attribute values (see :meth:`get_request`).
+
+        Attribute filters require a ``method_type``.
         """
         if method_type is None:
+            if fields:
+                raise ValueError("field filters require a method_type")
             return len(self.requests)
-        return sum(1 for req in self.requests if isinstance(req, method_type))
+        return sum(1 for req in self.requests if _matches(req, method_type, fields))
 
     @property
     def last_request(self) -> Optional[TelegramMethod[Any]]:
