@@ -74,3 +74,29 @@ def test_count_requests_fields_require_method_type():
     r = Recorder()
     with pytest.raises(ValueError):
         r.count_requests(chat_id=1)
+
+
+def test_assert_requested_returns_matches():
+    r = Recorder()
+    r.requests.extend([SendMessage(chat_id=1, text="a"), GetMe(), SendMessage(chat_id=2, text="b")])
+    assert [m.text for m in r.assert_requested(SendMessage)] == ["a", "b"]
+    assert len(r.assert_requested(SendMessage, times=1, chat_id=2)) == 1
+    assert r.assert_requested(GetMe, times=1) == [r.requests[1]]
+
+
+def test_assert_requested_failure_message_lists_recorded_requests():
+    r = Recorder()
+    r.requests.extend([GetMe()])
+    with pytest.raises(AssertionError) as exc:
+        r.assert_requested(SendMessage, chat_id=1)
+    msg = str(exc.value)
+    assert "SendMessage" in msg and "chat_id" in msg and "GetMe" in msg
+
+
+def test_assert_requested_times_mismatch():
+    r = Recorder()
+    r.requests.extend([SendMessage(chat_id=1, text="a"), SendMessage(chat_id=1, text="b")])
+    with pytest.raises(AssertionError, match="Expected 1 SendMessage"):
+        r.assert_requested(SendMessage, times=1)
+    with pytest.raises(AssertionError, match="Expected 0"):
+        r.assert_requested(SendMessage, times=0)

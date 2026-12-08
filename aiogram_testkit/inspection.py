@@ -65,6 +65,28 @@ class RequestInspectionMixin:
             return len(self.requests)
         return sum(1 for req in self.requests if _matches(req, method_type, fields))
 
+    def assert_requested(
+        self, method_type: Type[T], times: Optional[int] = None, **fields: Any
+    ) -> List[T]:
+        """
+        Asserts that matching requests were recorded and returns them.
+
+        With ``times`` the number of matches must equal it exactly; otherwise at
+        least one match is required. On failure the message lists the recorded
+        request types to make debugging easier.
+        """
+        matched = self.find_requests(method_type, **fields)
+        ok = bool(matched) if times is None else len(matched) == times
+        if not ok:
+            expected = "at least one" if times is None else str(times)
+            recorded = ", ".join(type(r).__name__ for r in self.requests) or "none"
+            criteria = f" with {fields}" if fields else ""
+            raise AssertionError(
+                f"Expected {expected} {method_type.__name__} request(s){criteria}, "
+                f"found {len(matched)}. Recorded requests: {recorded}"
+            )
+        return matched
+
     @property
     def last_request(self) -> Optional[TelegramMethod[Any]]:
         """
