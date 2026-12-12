@@ -9,7 +9,7 @@ A lightweight toolkit for testing [aiogram](https://github.com/aiogram/aiogram) 
 - **Per-call Results**: `add_results("SendMessage", first, second, ...)` returns (or raises) a different result on each successive call; the last one repeats.
 - **Request Inspection**: Query recorded requests with helpers like `get_request`, `find_requests`, `has_request`, `count_requests`, and `last_request`. `get_request`, `find_requests` and `has_request` accept field filters, e.g. `session.find_requests(SendMessage, chat_id=1)`.
 - **Dispatcher Helper**: `feed_update(dp, bot, update)` runs an update through your handlers and returns the requests they made.
-- **Event Factories**: Helpers (`create_message`, `create_user`, `create_chat`, `create_callback_query`, `create_update`) with sensible defaults for quick testing.
+- **Event Factories**: Helpers (`create_message`, `create_user`, `create_chat`, `create_callback_query`, `create_inline_query`, `create_chat_member_updated`, `create_poll_answer`, `create_pre_checkout_query`, `create_update`) with sensible defaults for quick testing.
 - **Zero External Mocks**: Clean, type-safe API that does not require monkeypatching `aiohttp`.
 
 ## Installation

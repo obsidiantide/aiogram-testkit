@@ -18,6 +18,8 @@ from aiogram_testkit import (
     create_chat_member_updated,
     create_inline_query,
     create_message,
+    create_poll_answer,
+    create_pre_checkout_query,
     create_update,
     create_user,
 )
@@ -282,3 +284,54 @@ async def test_every_factory_binds_the_given_bot(factory):
 )
 def test_factories_are_unbound_without_bot(factory):
     assert factory().bot is None
+
+
+def test_create_poll_answer_defaults():
+    pa = create_poll_answer()
+    assert pa.poll_id == "poll_1"
+    assert pa.option_ids == [0]
+    assert pa.user.id == 123456
+
+
+def test_create_poll_answer_retracted_vote():
+    pa = create_poll_answer(option_ids=[], user_id=7, poll_id="p9")
+    assert (pa.poll_id, pa.option_ids, pa.user.id) == ("p9", [], 7)
+
+
+def test_create_update_with_poll_answer():
+    upd = create_update(poll_answer=create_poll_answer(option_ids=[1, 2]))
+    assert upd.poll_answer.option_ids == [1, 2]
+    assert upd.message is None
+
+
+def test_create_pre_checkout_query_defaults():
+    pcq = create_pre_checkout_query()
+    assert (pcq.currency, pcq.total_amount) == ("USD", 100)
+    assert pcq.invoice_payload == "payload"
+    assert pcq.from_user.id == 123456
+
+
+def test_create_pre_checkout_query_custom_values():
+    pcq = create_pre_checkout_query(
+        total_amount=2500, currency="EUR", invoice_payload="order-5", user_id=42
+    )
+    assert (pcq.total_amount, pcq.currency, pcq.invoice_payload) == (
+        2500,
+        "EUR",
+        "order-5",
+    )
+    assert pcq.from_user.id == 42
+
+
+@pytest.mark.asyncio
+async def test_create_pre_checkout_query_bound_to_bot_can_answer():
+    session = MockedSession()
+    bot = Bot(token="1234:test", session=session)
+    pcq = create_pre_checkout_query(bot=bot)
+    await pcq.answer(ok=True)
+    assert session.count_requests() == 1
+
+
+def test_create_update_with_pre_checkout_query():
+    upd = create_update(pre_checkout_query=create_pre_checkout_query())
+    assert upd.pre_checkout_query.total_amount == 100

@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any, List, Optional
 
 from aiogram.client.bot import Bot
 from aiogram.types import (
@@ -8,6 +8,8 @@ from aiogram.types import (
     ChatMemberUpdated,
     InlineQuery,
     Message,
+    PollAnswer,
+    PreCheckoutQuery,
     Update,
     User,
 )
@@ -211,6 +213,64 @@ def create_chat_member_updated(
     return cmu
 
 
+def create_poll_answer(
+    option_ids: Optional[List[int]] = None,
+    poll_id: str = "poll_1",
+    user: Optional[User] = None,
+    bot: Optional[Bot] = None,
+    user_id: Optional[int] = None,
+    **kwargs: Any,
+) -> PollAnswer:
+    """
+    Creates a mock PollAnswer. `option_ids` defaults to ``[0]``; pass an
+    empty list to simulate a retracted vote.
+    If bot is provided, binds the object to the bot.
+    """
+    if user is None:
+        user = create_user(id=user_id if user_id is not None else 123456)
+
+    ids = [0] if option_ids is None else option_ids
+    if "option_persistent_ids" in PollAnswer.model_fields:
+        # Required by newer aiogram releases; absent in older ones.
+        kwargs.setdefault("option_persistent_ids", [str(i) for i in ids])
+
+    pa = PollAnswer(poll_id=poll_id, user=user, option_ids=ids, **kwargs)
+    if bot is not None:
+        pa = pa.as_(bot)
+    return pa
+
+
+def create_pre_checkout_query(
+    total_amount: int = 100,
+    currency: str = "USD",
+    invoice_payload: str = "payload",
+    from_user: Optional[User] = None,
+    id: str = "pre_checkout_query_1",
+    bot: Optional[Bot] = None,
+    user_id: Optional[int] = None,
+    **kwargs: Any,
+) -> PreCheckoutQuery:
+    """
+    Creates a mock PreCheckoutQuery. `total_amount` is in the smallest units
+    of the currency (e.g. cents).
+    If bot is provided, binds the query to the bot.
+    """
+    if from_user is None:
+        from_user = create_user(id=user_id if user_id is not None else 123456)
+
+    pcq = PreCheckoutQuery(
+        id=id,
+        from_user=from_user,
+        currency=currency,
+        total_amount=total_amount,
+        invoice_payload=invoice_payload,
+        **kwargs,
+    )
+    if bot is not None:
+        pcq = pcq.as_(bot)
+    return pcq
+
+
 def create_update(
     update_id: int = 10001,
     message: Optional[Message] = None,
@@ -218,6 +278,8 @@ def create_update(
     inline_query: Optional[InlineQuery] = None,
     chat_member: Optional[ChatMemberUpdated] = None,
     my_chat_member: Optional[ChatMemberUpdated] = None,
+    poll_answer: Optional[PollAnswer] = None,
+    pre_checkout_query: Optional[PreCheckoutQuery] = None,
     bot: Optional[Bot] = None,
     **kwargs: Any,
 ) -> Update:
@@ -232,6 +294,8 @@ def create_update(
         inline_query=inline_query,
         chat_member=chat_member,
         my_chat_member=my_chat_member,
+        poll_answer=poll_answer,
+        pre_checkout_query=pre_checkout_query,
         **kwargs,
     )
     if bot is not None:

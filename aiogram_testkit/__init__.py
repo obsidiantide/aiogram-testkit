@@ -8,6 +8,8 @@ from .factories import (
     create_chat_member_updated,
     create_inline_query,
     create_message,
+    create_poll_answer,
+    create_pre_checkout_query,
     create_update,
     create_user,
 )
@@ -21,6 +23,8 @@ __all__ = [
     "create_chat_member_updated",
     "create_inline_query",
     "create_message",
+    "create_poll_answer",
+    "create_pre_checkout_query",
     "create_update",
     "create_user",
     "feed_update",
