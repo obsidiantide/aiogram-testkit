@@ -24,4 +24,4 @@
 - [x] `assert_requested` helper with readable failure messages
 - [x] `create_poll_answer` and `create_pre_checkout_query` factories
 - [x] `create_shipping_query` and `create_chosen_inline_result` factories
-- [ ] Test helper to assert the exact order of recorded requests
+- [x] `assert_request_order` helper to assert the order of recorded requests

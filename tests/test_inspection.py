@@ -100,3 +100,35 @@ def test_assert_requested_times_mismatch():
         r.assert_requested(SendMessage, times=1)
     with pytest.raises(AssertionError, match="Expected 0"):
         r.assert_requested(SendMessage, times=0)
+
+
+def test_assert_request_order_accepts_interleaved_subsequence():
+    r = Recorder()
+    r.requests.extend([GetMe(), SendMessage(chat_id=1, text="a"), GetMe(), SendMessage(chat_id=2, text="b")])
+    r.assert_request_order(GetMe, SendMessage)
+    r.assert_request_order(SendMessage, SendMessage)
+    r.assert_request_order()
+
+
+def test_assert_request_order_rejects_wrong_order():
+    r = Recorder()
+    r.requests.extend([SendMessage(chat_id=1, text="a"), GetMe()])
+    with pytest.raises(AssertionError, match="GetMe, SendMessage"):
+        r.assert_request_order(GetMe, SendMessage)
+
+
+def test_assert_request_order_does_not_reuse_one_request_twice():
+    r = Recorder()
+    r.requests.append(GetMe())
+    with pytest.raises(AssertionError):
+        r.assert_request_order(GetMe, GetMe)
+
+
+def test_assert_request_order_strict_requires_exact_sequence():
+    r = Recorder()
+    r.requests.extend([GetMe(), SendMessage(chat_id=1, text="a")])
+    r.assert_request_order(GetMe, SendMessage, strict=True)
+    with pytest.raises(AssertionError, match="exactly"):
+        r.assert_request_order(GetMe, strict=True)
+    with pytest.raises(AssertionError):
+        r.assert_request_order(SendMessage, GetMe, strict=True)

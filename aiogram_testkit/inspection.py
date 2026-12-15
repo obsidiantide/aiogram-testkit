@@ -87,6 +87,32 @@ class RequestInspectionMixin:
             )
         return matched
 
+    def assert_request_order(
+        self, *method_types: Type[TelegramMethod[Any]], strict: bool = False
+    ) -> None:
+        """
+        Asserts that requests of the given types were recorded in this order.
+
+        By default the types must appear as a subsequence of the recorded
+        requests (other requests may be interleaved). With ``strict=True`` the
+        recorded request types must match the given types exactly.
+        """
+        recorded = [type(r) for r in self.requests]
+        if strict:
+            ok = len(recorded) == len(method_types) and all(
+                isinstance(r, t) for r, t in zip(self.requests, method_types)
+            )
+        else:
+            it = iter(self.requests)
+            ok = all(any(isinstance(r, t) for r in it) for t in method_types)
+        if not ok:
+            expected = ", ".join(t.__name__ for t in method_types) or "none"
+            actual = ", ".join(t.__name__ for t in recorded) or "none"
+            mode = "exactly" if strict else "in order"
+            raise AssertionError(
+                f"Expected requests {mode}: {expected}. Recorded requests: {actual}"
+            )
+
     @property
     def last_request(self) -> Optional[TelegramMethod[Any]]:
         """
