@@ -16,10 +16,12 @@ from aiogram_testkit import (
     create_callback_query,
     create_chat,
     create_chat_member_updated,
+    create_chosen_inline_result,
     create_inline_query,
     create_message,
     create_poll_answer,
     create_pre_checkout_query,
+    create_shipping_query,
     create_update,
     create_user,
 )
@@ -335,3 +337,47 @@ async def test_create_pre_checkout_query_bound_to_bot_can_answer():
 def test_create_update_with_pre_checkout_query():
     upd = create_update(pre_checkout_query=create_pre_checkout_query())
     assert upd.pre_checkout_query.total_amount == 100
+
+
+def test_create_shipping_query_defaults():
+    sq = create_shipping_query()
+    assert sq.id == "shipping_query_1"
+    assert sq.invoice_payload == "payload"
+    assert sq.from_user.id == 123456
+    assert sq.shipping_address.country_code == "US"
+
+
+def test_create_shipping_query_custom_user_and_payload():
+    sq = create_shipping_query(invoice_payload="order-7", user_id=5)
+    assert (sq.invoice_payload, sq.from_user.id) == ("order-7", 5)
+
+
+@pytest.mark.asyncio
+async def test_create_shipping_query_bound_to_bot_can_answer():
+    session = MockedSession()
+    bot = Bot(token="1234:test", session=session)
+    sq = create_shipping_query(bot=bot)
+    await sq.answer(ok=True, shipping_options=[])
+    assert session.count_requests() == 1
+
+
+def test_create_update_with_shipping_query():
+    upd = create_update(shipping_query=create_shipping_query())
+    assert upd.shipping_query.id == "shipping_query_1"
+    assert upd.message is None
+
+
+def test_create_chosen_inline_result_defaults():
+    cir = create_chosen_inline_result()
+    assert (cir.result_id, cir.query) == ("result_1", "query")
+    assert cir.from_user.id == 123456
+
+
+def test_create_chosen_inline_result_custom_values():
+    cir = create_chosen_inline_result(result_id="r9", query="cats", user_id=8)
+    assert (cir.result_id, cir.query, cir.from_user.id) == ("r9", "cats", 8)
+
+
+def test_create_update_with_chosen_inline_result():
+    upd = create_update(chosen_inline_result=create_chosen_inline_result())
+    assert upd.chosen_inline_result.result_id == "result_1"

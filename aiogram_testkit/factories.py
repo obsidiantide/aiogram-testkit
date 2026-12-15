@@ -6,10 +6,13 @@ from aiogram.types import (
     CallbackQuery,
     Chat,
     ChatMemberUpdated,
+    ChosenInlineResult,
     InlineQuery,
     Message,
     PollAnswer,
     PreCheckoutQuery,
+    ShippingAddress,
+    ShippingQuery,
     Update,
     User,
 )
@@ -271,6 +274,67 @@ def create_pre_checkout_query(
     return pcq
 
 
+def create_shipping_query(
+    invoice_payload: str = "payload",
+    from_user: Optional[User] = None,
+    id: str = "shipping_query_1",
+    shipping_address: Optional[ShippingAddress] = None,
+    bot: Optional[Bot] = None,
+    user_id: Optional[int] = None,
+    **kwargs: Any,
+) -> ShippingQuery:
+    """
+    Creates a mock ShippingQuery. A default address in the US is used unless
+    `shipping_address` is given.
+    If bot is provided, binds the query to the bot.
+    """
+    if from_user is None:
+        from_user = create_user(id=user_id if user_id is not None else 123456)
+    if shipping_address is None:
+        shipping_address = ShippingAddress(
+            country_code="US",
+            state="CA",
+            city="San Francisco",
+            street_line1="1 Market St",
+            street_line2="",
+            post_code="94105",
+        )
+
+    sq = ShippingQuery(
+        id=id,
+        from_user=from_user,
+        invoice_payload=invoice_payload,
+        shipping_address=shipping_address,
+        **kwargs,
+    )
+    if bot is not None:
+        sq = sq.as_(bot)
+    return sq
+
+
+def create_chosen_inline_result(
+    result_id: str = "result_1",
+    query: str = "query",
+    from_user: Optional[User] = None,
+    bot: Optional[Bot] = None,
+    user_id: Optional[int] = None,
+    **kwargs: Any,
+) -> ChosenInlineResult:
+    """
+    Creates a mock ChosenInlineResult.
+    If bot is provided, binds the object to the bot.
+    """
+    if from_user is None:
+        from_user = create_user(id=user_id if user_id is not None else 123456)
+
+    cir = ChosenInlineResult(
+        result_id=result_id, from_user=from_user, query=query, **kwargs
+    )
+    if bot is not None:
+        cir = cir.as_(bot)
+    return cir
+
+
 def create_update(
     update_id: int = 10001,
     message: Optional[Message] = None,
@@ -280,6 +344,8 @@ def create_update(
     my_chat_member: Optional[ChatMemberUpdated] = None,
     poll_answer: Optional[PollAnswer] = None,
     pre_checkout_query: Optional[PreCheckoutQuery] = None,
+    shipping_query: Optional[ShippingQuery] = None,
+    chosen_inline_result: Optional[ChosenInlineResult] = None,
     bot: Optional[Bot] = None,
     **kwargs: Any,
 ) -> Update:
@@ -296,6 +362,8 @@ def create_update(
         my_chat_member=my_chat_member,
         poll_answer=poll_answer,
         pre_checkout_query=pre_checkout_query,
+        shipping_query=shipping_query,
+        chosen_inline_result=chosen_inline_result,
         **kwargs,
     )
     if bot is not None:
