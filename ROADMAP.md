@@ -26,3 +26,4 @@
 - [x] `create_shipping_query` and `create_chosen_inline_result` factories
 - [x] `assert_request_order` helper to assert the order of recorded requests
 - [x] Document inspection helpers (`assert_requested`, `assert_request_order`) in README
+- [x] `create_chat_join_request` factory and `chat_join_request` support in `create_update`

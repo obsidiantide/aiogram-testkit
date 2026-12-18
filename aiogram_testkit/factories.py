@@ -5,6 +5,7 @@ from aiogram.client.bot import Bot
 from aiogram.types import (
     CallbackQuery,
     Chat,
+    ChatJoinRequest,
     ChatMemberUpdated,
     ChosenInlineResult,
     InlineQuery,
@@ -335,6 +336,42 @@ def create_chosen_inline_result(
     return cir
 
 
+def create_chat_join_request(
+    chat: Optional[Chat] = None,
+    from_user: Optional[User] = None,
+    user_chat_id: Optional[int] = None,
+    date: Optional[datetime] = None,
+    bot: Optional[Bot] = None,
+    chat_id: Optional[int] = None,
+    user_id: Optional[int] = None,
+    **kwargs: Any,
+) -> ChatJoinRequest:
+    """
+    Creates a mock ChatJoinRequest from `from_user` to join `chat`.
+    `user_chat_id` defaults to the requesting user's id (private chat id).
+    If bot is provided, binds the object to the bot.
+    """
+    if chat is None:
+        chat = create_chat(id=chat_id if chat_id is not None else -100123456, type="supergroup")
+    if from_user is None:
+        from_user = create_user(id=user_id if user_id is not None else 123456)
+    if user_chat_id is None:
+        user_chat_id = from_user.id
+    if date is None:
+        date = datetime.now(timezone.utc)
+
+    cjr = ChatJoinRequest(
+        chat=chat,
+        from_user=from_user,
+        user_chat_id=user_chat_id,
+        date=date,
+        **kwargs,
+    )
+    if bot is not None:
+        cjr = cjr.as_(bot)
+    return cjr
+
+
 def create_update(
     update_id: int = 10001,
     message: Optional[Message] = None,
@@ -346,6 +383,7 @@ def create_update(
     pre_checkout_query: Optional[PreCheckoutQuery] = None,
     shipping_query: Optional[ShippingQuery] = None,
     chosen_inline_result: Optional[ChosenInlineResult] = None,
+    chat_join_request: Optional[ChatJoinRequest] = None,
     bot: Optional[Bot] = None,
     **kwargs: Any,
 ) -> Update:
@@ -364,6 +402,7 @@ def create_update(
         pre_checkout_query=pre_checkout_query,
         shipping_query=shipping_query,
         chosen_inline_result=chosen_inline_result,
+        chat_join_request=chat_join_request,
         **kwargs,
     )
     if bot is not None:

@@ -15,6 +15,7 @@ from aiogram_testkit import (
     MockedSession,
     create_callback_query,
     create_chat,
+    create_chat_join_request,
     create_chat_member_updated,
     create_chosen_inline_result,
     create_inline_query,
@@ -381,3 +382,31 @@ def test_create_chosen_inline_result_custom_values():
 def test_create_update_with_chosen_inline_result():
     upd = create_update(chosen_inline_result=create_chosen_inline_result())
     assert upd.chosen_inline_result.result_id == "result_1"
+
+
+def test_create_chat_join_request_defaults():
+    cjr = create_chat_join_request()
+    assert cjr.chat.id == -100123456
+    assert cjr.chat.type == "supergroup"
+    assert cjr.from_user.id == 123456
+    assert cjr.user_chat_id == 123456
+
+
+def test_create_chat_join_request_custom_ids():
+    cjr = create_chat_join_request(chat_id=-1005, user_id=77, bio="hi")
+    assert (cjr.chat.id, cjr.from_user.id, cjr.user_chat_id, cjr.bio) == (-1005, 77, 77, "hi")
+
+
+@pytest.mark.asyncio
+async def test_create_chat_join_request_bound_to_bot_can_approve():
+    session = MockedSession()
+    bot = Bot(token="1234:test", session=session)
+    cjr = create_chat_join_request(bot=bot)
+    await cjr.approve()
+    assert session.count_requests() == 1
+
+
+def test_create_update_with_chat_join_request():
+    upd = create_update(chat_join_request=create_chat_join_request())
+    assert upd.chat_join_request.from_user.id == 123456
+    assert upd.message is None
