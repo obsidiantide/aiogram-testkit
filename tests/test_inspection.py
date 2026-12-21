@@ -132,3 +132,26 @@ def test_assert_request_order_strict_requires_exact_sequence():
         r.assert_request_order(GetMe, strict=True)
     with pytest.raises(AssertionError):
         r.assert_request_order(SendMessage, GetMe, strict=True)
+
+
+def test_assert_not_requested_passes_when_absent():
+    r = Recorder()
+    r.requests.append(SendMessage(chat_id=1, text="a"))
+    r.assert_not_requested(GetMe)
+    r.assert_not_requested(SendMessage, chat_id=2)
+
+
+def test_assert_not_requested_fails_with_readable_message():
+    r = Recorder()
+    r.requests.extend([GetMe(), SendMessage(chat_id=1, text="a")])
+    with pytest.raises(AssertionError) as exc:
+        r.assert_not_requested(SendMessage, chat_id=1)
+    message = str(exc.value)
+    assert "Expected no SendMessage requests" in message
+    assert "chat_id" in message
+    assert "found 1" in message
+    assert "GetMe, SendMessage" in message
+
+
+def test_assert_not_requested_on_empty_recorder():
+    Recorder().assert_not_requested(SendMessage)

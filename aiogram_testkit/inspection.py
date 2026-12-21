@@ -87,6 +87,20 @@ class RequestInspectionMixin:
             )
         return matched
 
+    def assert_not_requested(self, method_type: Type[TelegramMethod[Any]], **fields: Any) -> None:
+        """
+        Asserts that no request of the given type (and attribute values, see
+        :meth:`get_request`) was recorded.
+        """
+        matched = self.find_requests(method_type, **fields)
+        if matched:
+            recorded = ", ".join(type(r).__name__ for r in self.requests)
+            criteria = f" with {fields}" if fields else ""
+            raise AssertionError(
+                f"Expected no {method_type.__name__} requests{criteria}, "
+                f"found {len(matched)}. Recorded requests: {recorded}"
+            )
+
     def assert_request_order(
         self, *method_types: Type[TelegramMethod[Any]], strict: bool = False
     ) -> None:
