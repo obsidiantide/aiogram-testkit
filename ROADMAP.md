@@ -28,3 +28,5 @@
 - [x] Document inspection helpers (`assert_requested`, `assert_request_order`) in README
 - [x] `create_chat_join_request` factory and `chat_join_request` support in `create_update`
 - [x] `assert_not_requested` helper for negative assertions
+- [x] `clear_requests` on `MockedSession` to keep mocked results between phases
+- [x] `get_last_request` helper with field filters
