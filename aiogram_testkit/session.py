@@ -53,6 +53,13 @@ class MockedSession(RequestInspectionMixin, BaseSession):
         self.responses.pop(method_name, None)
         self._queues[method_name] = deque(results)
 
+    def clear_requests(self) -> None:
+        """
+        Forgets the recorded requests but keeps the mocked results, so one
+        test can assert on several phases of a scenario independently.
+        """
+        self.requests.clear()
+
     def reset(self) -> None:
         """
         Resets recorded requests and mocked responses.

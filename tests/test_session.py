@@ -179,3 +179,17 @@ async def test_add_result_replaces_queue_and_reset_clears_it():
     session.add_results("DeleteMessage", False)
     session.reset()
     assert await bot.delete_message(chat_id=1, message_id=1) is None
+
+
+@pytest.mark.asyncio
+async def test_clear_requests_keeps_mocked_results():
+    session = MockedSession()
+    bot = Bot(token="1234:test", session=session)
+    session.add_result("DeleteMessage", True)
+    await bot.delete_message(chat_id=1, message_id=1)
+
+    session.clear_requests()
+
+    assert session.requests == []
+    assert await bot.delete_message(chat_id=1, message_id=2) is True
+    assert session.count_requests(DeleteMessage) == 1
