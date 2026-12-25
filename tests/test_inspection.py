@@ -155,3 +155,16 @@ def test_assert_not_requested_fails_with_readable_message():
 
 def test_assert_not_requested_on_empty_recorder():
     Recorder().assert_not_requested(SendMessage)
+
+
+def test_get_last_request_returns_most_recent_match():
+    r = Recorder()
+    first = SendMessage(chat_id=1, text="a")
+    second = SendMessage(chat_id=2, text="b")
+    third = SendMessage(chat_id=1, text="c")
+    r.requests.extend([first, second, GetMe(), third])
+
+    assert r.get_last_request(SendMessage) is third
+    assert r.get_last_request(SendMessage, chat_id=2) is second
+    assert r.get_last_request(SendMessage, chat_id=3) is None
+    assert r.get_last_request(GetMe) is r.requests[2]

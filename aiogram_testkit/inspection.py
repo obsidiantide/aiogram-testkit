@@ -36,6 +36,16 @@ class RequestInspectionMixin:
                 return req  # type: ignore[return-value]
         return None
 
+    def get_last_request(self, method_type: Type[T], **fields: Any) -> Optional[T]:
+        """
+        Returns the most recent recorded request matching the specified
+        TelegramMethod type and attribute values (see :meth:`get_request`).
+        """
+        for req in reversed(self.requests):
+            if _matches(req, method_type, fields):
+                return req  # type: ignore[return-value]
+        return None
+
     def find_requests(self, method_type: Type[T], **fields: Any) -> List[T]:
         """
         Returns all recorded requests matching the specified TelegramMethod type
